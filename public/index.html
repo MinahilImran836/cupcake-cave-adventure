@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cupcake Cave Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #f6d9ee; font-family: "Baloo 2", "Comic Sans MS", sans-serif; user-select: none; }
+    #app canvas { display: block; width: 100vw; height: 100vh; }
+    .hidden { display: none !important; }
+
+    /* HUD */
+    #players { position: fixed; left: 18px; bottom: 16px; display: flex; gap: 18px; }
+    .card { display: flex; align-items: center; transition: opacity .3s, filter .3s; }
+    .card.down { opacity: .45; filter: grayscale(.7); }
+    .portrait { width: 78px; height: 78px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, #ffe3f3);
+      border: 5px solid var(--c); box-shadow: 0 4px 14px rgba(150, 40, 120, .35), inset 0 -4px 10px rgba(0,0,0,.08); position: relative; z-index: 2; overflow: hidden; }
+    .portrait canvas { width: 100%; height: 100%; }
+    .info { margin-left: -14px; padding: 4px 14px 6px 22px; border-radius: 0 22px 22px 0; background: rgba(255, 255, 255, .82);
+      box-shadow: 0 4px 14px rgba(150, 40, 120, .25); border: 3px solid var(--c); border-left: none; }
+    .name { font-weight: 800; color: #7a1d5c; font-size: 15px; line-height: 1; }
+    .bar { display: flex; gap: 3px; margin: 3px 0; }
+    .bar i { width: 13px; height: 20px; border-radius: 4px; background: #f0d6e6; }
+    .bar i.on:nth-child(1), .bar i.on:nth-child(2) { background: linear-gradient(#ff6b7a, #e2304f); }
+    .bar i.on:nth-child(3), .bar i.on:nth-child(4) { background: linear-gradient(#ff9a6b, #ee5e3a); }
+    .bar i.on:nth-child(5), .bar i.on:nth-child(6) { background: linear-gradient(#ffcf6b, #f2a23a); }
+    .bar i.on:nth-child(7), .bar i.on:nth-child(8) { background: linear-gradient(#fff07a, #e8cf2e); }
+    .extras { font-size: 15px; min-height: 18px; line-height: 18px; color: #7a1d5c; font-weight: 700; }
+    .extras .pow { margin-left: 6px; }
+    #top { position: fixed; right: 18px; top: 14px; display: flex; gap: 12px; }
+    .pill { background: rgba(255, 255, 255, .85); border-radius: 30px; padding: 4px 18px; font-weight: 800; font-size: 24px; color: #b0237f;
+      box-shadow: 0 4px 14px rgba(150, 40, 120, .25); }
+    #toast { position: fixed; top: 18px; left: 50%; transform: translate(-50%, -250%); transition: transform .4s cubic-bezier(.3,1.5,.5,1);
+      background: rgba(255, 255, 255, .92); padding: 8px 24px; border-radius: 30px; font-weight: 700; font-size: 20px; color: #7a1d5c;
+      box-shadow: 0 6px 20px rgba(150, 40, 120, .3); max-width: 80vw; text-align: center; }
+    #toast.show { transform: translate(-50%, 0); }
+    #fade { position: fixed; inset: 0; background: #fff6fb; opacity: 0; pointer-events: none; }
+
+    /* Panels */
+    .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(160, 50, 130, .22); backdrop-filter: blur(2px); }
+    .panel { background: rgba(255, 255, 255, .93); border-radius: 36px; padding: 26px 40px 30px; text-align: center; color: #6b1f4f;
+      box-shadow: 0 20px 60px rgba(150, 40, 120, .4); max-width: min(940px, 94vw); }
+    .logo { font-size: clamp(36px, 6vw, 68px); font-weight: 800; line-height: 1; margin: 0;
+      background: linear-gradient(90deg, #ff4fa3, #b356e8, #4fc6e0); -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 3px 0 #fff) drop-shadow(0 6px 10px rgba(180, 60, 150, .3)); }
+    .sub { font-size: 19px; margin: 6px 0 18px; }
+    #slots { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .slot { width: 240px; border-radius: 24px; padding: 14px; background: #fbeef6; border: 4px dashed #e8b9d6; transition: all .25s; }
+    .slot.joined { background: #fff; border: 4px solid var(--c); transform: translateY(-4px); box-shadow: 0 10px 24px rgba(150, 40, 120, .25); }
+    .slot canvas { width: 96px; height: 96px; filter: grayscale(1) opacity(.5); transition: filter .25s; }
+    .slot.joined canvas { filter: none; }
+    .slot b { display: block; font-size: 22px; color: var(--c); }
+    .slot small { display: block; font-size: 13px; line-height: 1.3; margin-top: 4px; }
+    .slot .state { font-weight: 800; margin-top: 6px; }
+    .start { margin-top: 18px; font-size: 26px; font-weight: 800; color: #b0237f; animation: pulse 1.2s infinite; }
+    .help { font-size: 15px; margin-top: 10px; opacity: .85; }
+    @keyframes pulse { 50% { transform: scale(1.07); } }
+    #msg-title { font-size: 54px; margin: 0 0 8px; }
+    #msg-body p { font-size: 21px; margin: 6px 0; }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "/lib/three/build/three.module.js", "three/addons/": "/lib/three/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+
+  <div id="hud" class="hidden">
+    <div id="players"></div>
+    <div id="top"><div class="pill" id="lives"></div><div class="pill">★ <span id="score">0</span></div></div>
+  </div>
+  <div id="toast"></div>
+  <div id="fade"></div>
+
+  <div id="title" class="overlay">
+    <div class="panel">
+      <h1 class="logo">Cupcake Cave Adventure</h1>
+      <div class="sub">The grumpy gummies are throwing cupcakes! Catch them, feed them, and reach the rainbow portal!</div>
+      <div id="slots"></div>
+      <div class="start">✨ Press ENTER to start ✨</div>
+      <div class="help">Up to 3 players on one keyboard (or gamepads) · Press a player's <b>JUMP</b> key to join / leave · M = music · P = pause</div>
+    </div>
+  </div>
+
+  <div id="msg" class="overlay hidden">
+    <div class="panel"><h1 class="logo" id="msg-title"></h1><div id="msg-body"></div></div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

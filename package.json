@@ -1,0 +1,13 @@
+{
+  "name": "cupcake-cave-adventure",
+  "version": "1.0.0",
+  "description": "A cute candy platformer: bounce on mixers, catch cupcakes, feed the grumpy gumdrops!",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}
