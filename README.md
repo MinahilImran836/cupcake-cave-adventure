@@ -9,7 +9,6 @@
 <p align="center">
   <img alt="Three.js" src="https://img.shields.io/badge/Three.js-0.170-ff69b4">
   <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-ES%20Modules-f7df1e">
-  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue">
   <img alt="Players" src="https://img.shields.io/badge/players-1%E2%80%933-b356e8">
 </p>
 
