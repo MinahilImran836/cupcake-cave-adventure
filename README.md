@@ -144,4 +144,4 @@ http://localhost:3000/#test:cave:150
 - Vanilla JavaScript (ES modules + import maps)
 - Web Audio API for music and sound effects
 - Gamepad API for controller support
-- Node.js `http` module for serving files<img width="1829" height="914" alt="1" src="https://github.com/user-attachments/assets/0bb5b2b9-cf9f-4021-8fa7-13299956e9db" />
+- Node.js `http` module for serving files
