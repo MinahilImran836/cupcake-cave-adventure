@@ -116,8 +116,6 @@ PORT=8080 npm start
 cupcake-cave-adventure/
 ├── server.js          # Tiny static file server (serves Three.js from node_modules)
 ├── package.json
-├── docs/
-│   └── screenshot.png # README screenshot
 └── public/
     ├── index.html     # HUD, title screen and styles
     └── js/
